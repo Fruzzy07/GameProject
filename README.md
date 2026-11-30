@@ -27,12 +27,18 @@ Azamat's task list: [docs/TASKS_AZAMAT.md](docs/TASKS_AZAMAT.md).
 
 | Action | Key |
 |---|---|
-| Build, upgrade, sell, move a tower (Kosh) | Left click on a build spot or tower |
+| Open the build menu | Left click on a build spot or tower |
+| Build Mergen / Manjanik / Balbal / Baksy | 1 / 2 / 3 / 4 |
+| Upgrade tower | U |
+| Sell tower | S |
+| Move tower (Kosh) | M, then click a free spot |
 | Berkut strike | B or right mouse button, then click |
 | Call the next wave early (bonus gold) | Space |
 | Speed x1 / x2 | F |
 | Pause, cancel | Esc |
 | Restart after victory or defeat | R |
+
+Tower keys work on the spot whose menu is open, or on the spot under the mouse cursor.
 
 ## Project structure
 

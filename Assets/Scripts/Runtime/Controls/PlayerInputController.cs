@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using SteppeBastion.Core;
 using SteppeBastion.Heroes;
 using SteppeBastion.Towers;
@@ -31,6 +32,10 @@ namespace SteppeBastion.Controls
         private InputAction toggleSpeed;
         private InputAction useBerkut;
         private InputAction restart;
+        private InputAction[] buildTower;   // 1-4: build tower number N
+        private InputAction upgradeTower;   // U
+        private InputAction sellTower;      // S
+        private InputAction moveTower;      // M: Kosh
 
         private BuildSpot[] spots;
         private Tower movingTower;
@@ -48,6 +53,16 @@ namespace SteppeBastion.Controls
             useBerkut = new InputAction("Berkut", InputActionType.Button, "<Keyboard>/b");
             useBerkut.AddBinding("<Mouse>/rightButton");
             restart = new InputAction("Restart", InputActionType.Button, "<Keyboard>/r");
+
+            buildTower = new InputAction[4];
+            for (int i = 0; i < buildTower.Length; i++)
+            {
+                buildTower[i] = new InputAction("BuildTower" + (i + 1), InputActionType.Button, $"<Keyboard>/{i + 1}");
+                buildTower[i].AddBinding($"<Keyboard>/numpad{i + 1}");
+            }
+            upgradeTower = new InputAction("UpgradeTower", InputActionType.Button, "<Keyboard>/u");
+            sellTower = new InputAction("SellTower", InputActionType.Button, "<Keyboard>/s");
+            moveTower = new InputAction("MoveTower", InputActionType.Button, "<Keyboard>/m");
 
             spots = FindObjectsByType<BuildSpot>(FindObjectsSortMode.None);
         }
@@ -71,7 +86,9 @@ namespace SteppeBastion.Controls
             foreach (InputAction action in Actions) action.Disable();
         }
 
-        private InputAction[] Actions => new[] { point, click, cancel, callWave, toggleSpeed, useBerkut, restart };
+        private InputAction[] Actions =>
+            new[] { point, click, cancel, callWave, toggleSpeed, useBerkut, restart, upgradeTower, sellTower, moveTower }
+                .Concat(buildTower).ToArray();
 
         private void Update()
         {
@@ -104,8 +121,37 @@ namespace SteppeBastion.Controls
 
             if (click.WasPressedThisFrame() && !IsPointerOverUI())
                 HandleClick(PointerWorld());
+            else
+                HandleTowerHotkeys();
 
             berkut.ShowAim(Mode == InputMode.AimBerkut, PointerWorld());
+        }
+
+        /// <summary>
+        /// Keys for towers: 1-4 build, U upgrade, S sell, M move (Kosh).
+        /// They act on the spot whose menu is open, or on the spot under the cursor if no menu is open.
+        /// </summary>
+        private void HandleTowerHotkeys()
+        {
+            if (Mode != InputMode.Normal) return;
+
+            int build = Array.FindIndex(buildTower, action => action.WasPressedThisFrame());
+            bool upgrade = upgradeTower.WasPressedThisFrame();
+            bool sell = sellTower.WasPressedThisFrame();
+            bool move = moveTower.WasPressedThisFrame();
+            if (build < 0 && !upgrade && !sell && !move) return;
+
+            if (!buildMenu.IsOpen)
+            {
+                BuildSpot hovered = SpotAt(PointerWorld());
+                if (hovered == null) return;
+                buildMenu.Open(hovered);
+            }
+
+            if (build >= 0) buildMenu.BuildTower(build);
+            else if (upgrade) buildMenu.UpgradeTower();
+            else if (sell) buildMenu.SellTower();
+            else buildMenu.MoveTower();
         }
 
         public void BeginBerkut()

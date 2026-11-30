@@ -59,27 +59,73 @@ namespace SteppeBastion.UI
                 button.interactable = canUse();
         }
 
+        // ---------------------------------------------------------------- actions (buttons and hotkeys)
+
+        /// <summary>Builds tower number <paramref name="index"/> (0-3) on the open free spot. Hotkeys 1-4.</summary>
+        public void BuildTower(int index)
+        {
+            TowerData[] towers = LevelManager.Instance.Level.towers;
+            if (spot == null || !spot.IsFree || index < 0 || index >= towers.Length) return;
+
+            TowerData data = towers[index];
+            if (LevelManager.Instance.TrySpend(data.BuildCost))
+            {
+                spot.Build(data);
+                GameAudio.Play(s => s.build);
+            }
+            Close();
+        }
+
+        /// <summary>Upgrades the tower on the open spot. Hotkey U.</summary>
+        public void UpgradeTower()
+        {
+            Tower tower = spot != null ? spot.Tower : null;
+            if (tower == null || !tower.CanUpgrade) return;
+
+            if (LevelManager.Instance.TrySpend(tower.UpgradeCost))
+            {
+                tower.Upgrade();
+                GameAudio.Play(s => s.upgrade);
+            }
+            Open(spot);
+        }
+
+        /// <summary>Sells the tower on the open spot. Hotkey S.</summary>
+        public void SellTower()
+        {
+            Tower tower = spot != null ? spot.Tower : null;
+            if (tower == null) return;
+
+            tower.Sell();
+            GameAudio.Play(s => s.sell);
+            Close();
+        }
+
+        /// <summary>Starts Kosh for the tower on the open spot: the next click picks a free spot. Hotkey M.</summary>
+        public void MoveTower()
+        {
+            Tower tower = spot != null ? spot.Tower : null;
+            if (tower == null || tower.IsPacked) return;
+            controls.BeginMove(tower);
+        }
+
+        // ---------------------------------------------------------------- buttons
+
         private void BuildTowerButtons()
         {
             TowerData[] towers = LevelManager.Instance.Level.towers;
-            infoText.text = "Build a tower";
+            infoText.text = "Build a tower  <size=18>(keys 1-4)</size>";
             for (int i = 0; i < towers.Length; i++)
             {
+                int index = i;
                 TowerData data = towers[i];
                 float angle = (135f - i * 90f) * Mathf.Deg2Rad; // top-left, top-right, bottom-right, bottom-left
                 Vector2 position = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * Radius;
                 Button button = RoundButton(position, data.BuildCost.ToString(), data.sprite,
                     () => LevelManager.Instance.CanAfford(data.BuildCost),
-                    () =>
-                    {
-                        if (LevelManager.Instance.TrySpend(data.BuildCost))
-                        {
-                            spot.Build(data);
-                            GameAudio.Play(s => s.build);
-                        }
-                        Close();
-                    });
-                AddHover(button, $"{data.displayName}\n<size=18>{data.description}</size>");
+                    () => BuildTower(index));
+                AddKeyHint(button, (i + 1).ToString());
+                AddHover(button, $"{data.displayName}  [{i + 1}]\n<size=18>{data.description}</size>");
             }
         }
 
@@ -91,32 +137,29 @@ namespace SteppeBastion.UI
 
             if (tower.CanUpgrade)
             {
-                RoundButton(new Vector2(0f, Radius), $"Upgrade\n{tower.UpgradeCost}", null,
+                Button upgrade = RoundButton(new Vector2(0f, Radius), $"Upgrade\n{tower.UpgradeCost}", null,
                     () => LevelManager.Instance.CanAfford(tower.UpgradeCost),
-                    () =>
-                    {
-                        if (LevelManager.Instance.TrySpend(tower.UpgradeCost))
-                        {
-                            tower.Upgrade();
-                            GameAudio.Play(s => s.upgrade);
-                        }
-                        Open(spot);
-                    });
+                    UpgradeTower);
+                AddKeyHint(upgrade, "U");
             }
 
             Button move = RoundButton(new Vector2(-Radius, -20f), "Kosh\nmove", null,
                 () => !tower.IsPacked,
-                () => controls.BeginMove(tower));
-            AddHover(move, $"Kosh\n<size=18>Pack the tower like a yurt and move it to a free spot. It rests for {Tower.PackTime:0} s.</size>");
+                MoveTower);
+            AddKeyHint(move, "M");
+            AddHover(move, $"Kosh  [M]\n<size=18>Pack the tower like a yurt and move it to a free spot. It rests for {Tower.PackTime:0} s.</size>");
 
-            RoundButton(new Vector2(Radius, -20f), $"Sell\n+{tower.SellValue}", null,
+            Button sell = RoundButton(new Vector2(Radius, -20f), $"Sell\n+{tower.SellValue}", null,
                 () => true,
-                () =>
-                {
-                    tower.Sell();
-                    GameAudio.Play(s => s.sell);
-                    Close();
-                });
+                SellTower);
+            AddKeyHint(sell, "S");
+        }
+
+        /// <summary>Small key label in the top-right corner of a button.</summary>
+        private static void AddKeyHint(Button button, string key)
+        {
+            UIFactory.Text(button.transform, "Key", key, 20, UIFactory.Gold, TextAnchor.MiddleCenter,
+                new Vector2(1f, 1f), new Vector2(-14f, -14f), new Vector2(28f, 28f));
         }
 
         private Button RoundButton(Vector2 position, string label, Sprite icon, Func<bool> canUse, Action onClick)

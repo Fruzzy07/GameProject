@@ -1527,7 +1527,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Click a build spot: build \xB7 upgrade \xB7 sell \xB7 Kosh"
+  m_Text: "Build: click a spot or 1-4 \xB7 U upgrade \xB7 S sell \xB7 M Kosh"
 --- !u!114 &4217289397979454231
 MonoBehaviour:
   m_ObjectHideFlags: 0
