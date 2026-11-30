@@ -6,7 +6,7 @@ namespace SteppeBastion.Data
     {
         Arrow,  // single target
         Splash, // area damage on impact
-        Slow,   // damage + slow
+        Slow,   // no damage: slows every enemy around the tower (Baksy)
         Chain   // instant lightning that jumps between enemies
     }
 

@@ -16,6 +16,9 @@ namespace SteppeBastion.Towers
         [SerializeField] private Sprite roundSprite;   // stone and kobyz wave
         [SerializeField] private HitEffect hitEffectPrefab;
 
+        /// <summary>The impact effect; towers without projectiles (Baksy's kobyz wave) reuse it.</summary>
+        public HitEffect HitEffectPrefab => hitEffectPrefab;
+
         private Enemy target;
         private Vector3 targetPoint;
         private TowerData data;
@@ -78,15 +81,6 @@ namespace SteppeBastion.Towers
                         enemy.TakeDamage(damage);
                     HitEffect.Create(hitEffectPrefab, targetPoint, data.splashRadius * 2f, data.projectileColor);
                     GameAudio.Play(s => s.catapultHit, 0.8f);
-                    break;
-
-                case AttackType.Slow:
-                    if (target != null && target.IsAlive)
-                    {
-                        target.TakeDamage(damage);
-                        target.ApplySlow(data.slowFactor, data.slowDuration);
-                    }
-                    HitEffect.Create(hitEffectPrefab, targetPoint, 0.6f, data.projectileColor);
                     break;
 
                 default:

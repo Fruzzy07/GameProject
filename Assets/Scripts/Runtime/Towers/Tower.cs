@@ -130,8 +130,24 @@ namespace SteppeBastion.Towers
             }, 0.5f);
             if (Data.attack == AttackType.Chain)
                 ChainLightning(target);
+            else if (Data.attack == AttackType.Slow)
+                KobyzWave();
             else
                 Projectile.Launch(projectilePrefab, Muzzle, target, Data, Stats.damage);
+        }
+
+        /// <summary>
+        /// Baksy plays the kobyz: no damage, but every enemy inside the tower's range is slowed, flying ones too.
+        /// The wave repeats every fireInterval, so enemies stay slow while they are near the shaman.
+        /// </summary>
+        private void KobyzWave()
+        {
+            float rangeSqr = Stats.range * Stats.range;
+            foreach (Enemy enemy in Enemy.Active)
+                if (enemy.IsAlive && (enemy.transform.position - transform.position).sqrMagnitude <= rangeSqr)
+                    enemy.ApplySlow(Data.slowFactor, Data.slowDuration);
+
+            HitEffect.Create(projectilePrefab.HitEffectPrefab, transform.position, Stats.range * 2f, Data.projectileColor);
         }
 
         /// <summary>Balbal: lightning hits the target, then jumps to the nearest enemies it hasn't hit yet.</summary>
