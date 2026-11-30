@@ -21,8 +21,8 @@ MonoBehaviour:
   towers:
   - {fileID: 11400000, guid: 1bad27927f10da14aa9a69f5c8e966e1, type: 2}
   - {fileID: 11400000, guid: e16377a8e5c7ffe4bbb431f98b26895c, type: 2}
-  - {fileID: 11400000, guid: 3d01894cfcb947c479ad90ad6e60dae7, type: 2}
   - {fileID: 11400000, guid: 862b2881717878446b4157cb76c06e64, type: 2}
+  - {fileID: 11400000, guid: 3d01894cfcb947c479ad90ad6e60dae7, type: 2}
   waves:
   - groups:
     - enemy: {fileID: 11400000, guid: dcfae10273edccc4f873d5d1dae62e2d, type: 2}
