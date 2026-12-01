@@ -8,7 +8,7 @@ namespace SteppeBastion.Core
         public static readonly (string scene, string title)[] Levels =
         {
             ("Level_01", "Steppe Road"),
-            ("Level_02", "Golden Steppe"),
+            ("Level_02", "Kyzylkum Sands"),
         };
 
         public static int GetStars(string scene) => PlayerPrefs.GetInt("stars." + scene, 0);
